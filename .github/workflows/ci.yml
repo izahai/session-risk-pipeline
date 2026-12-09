@@ -25,5 +25,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run unit tests
+      - name: Run unit and integration tests
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t risk-pipeline .
+
+      - name: Verify committed model loads inside container
+        run: |
+          docker run --rm risk-pipeline python -c \
+            "from pathlib import Path; from risk_pipeline.model_loader import load_verified_model; m = load_verified_model(Path('artifacts/model.joblib')); print('Verified OK:', m.sha256[:12])"
