@@ -56,3 +56,15 @@ A living record of the key modeling, data, and architecture decisions made while
   - Set `risk_threshold_high` (`0.5642`) at OOF F1-max (`F1=0.9169`, `P=0.9472`, `R=0.8885`) and `risk_threshold_medium = 0.4 * high` (`0.2257`) for 3-tier risk banding (`low`/`medium`/`high`).
   - Gate streaming startup behind `load_verified_model()` (`src/risk_pipeline/model_loader.py`): checks file existence, **SHA-256 checksum**, **feature contract (`ALL_FEATURES`)**, clean deserialization, and a **live smoke-test inference** before consuming any stream event.
 - **Trade-off:** A linear model cannot automatically learn complex high-order interactions (addressed via explicit engineered features), in exchange for superior out-of-account generalization, well-calibrated probabilities, sub-2ms latency, transparent standardized weights, and a tiny (~11 KB) committed artifact that lets reviewers score streams immediately without retraining.
+
+---
+
+## ADR-006: Decoupled Producer → Bounded Queue → Consumer Streaming Pipeline
+- **Context:** The pipeline must continuously replay `stream_sessions.csv`, survive malformed records without crashing or corrupting state, fail fast on bad model artifacts, handle consumer lag cleanly, and run reproducibly on any reviewer's machine without external infrastructure.
+- **Decision:**
+  - Build a zero-external-infra streaming pipeline (`src/risk_pipeline/pipeline.py`, `src/risk_pipeline/cli.py`) using Python's stdlib `threading` + bounded `queue.Queue(maxsize=256)`.
+  - **Fail-fast startup:** Call `load_verified_model()` in `__init__` before opening input/output files (CLI exits with code `2` on `ModelLoadError`).
+  - **Fault isolation:** Validate each event *before* `FeatureExtractor.extract_one()`; route `ValidationError` (and any unexpected `SCORING_ERROR`) to line-buffered `dead_letter.jsonl` without mutating `AccountStateStore`.
+  - **Backpressure:** Support `overflow_policy="block"` (default, lossless throttling) and `overflow_policy="shed"` (bounded tail latency, overflow routed to `BACKPRESSURE_SHED` in DLQ), with full queue-depth and latency telemetry in `pipeline_summary.json`.
+  - **Single scored sink (`scored_sessions.csv`)** + `dead_letter.jsonl` + `pipeline_summary.json`, line-buffered (`buffering=1`) for live tailing, with graceful `SIGINT`/`SIGTERM` drain via `_END_OF_STREAM` sentinel.
+- **Trade-off:** Single-process Python threads are GIL-bound and do not persist queue state across crashes, in exchange for zero operational setup on a clean machine. At 100× scale, the exact same consumer logic scales horizontally behind Kafka (partitioned by `account_id`) + Redis/RocksDB state store.
