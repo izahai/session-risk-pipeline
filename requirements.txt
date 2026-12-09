@@ -5,7 +5,7 @@ narwhals==2.30.0
 numpy==2.4.6
 packaging==26.4
 pandas==3.1.2
-pluggy==2.21.0
+pluggy==1.7.0
 Pygments==2.21.0
 pytest==9.2.0
 python-dateutil==4.0.0
