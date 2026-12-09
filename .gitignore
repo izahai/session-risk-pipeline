@@ -1,0 +1,17 @@
+# Local environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# Raw assignment data & brief (excluded from public repo)
+ASSIGNMENT.md
+sessions_train.csv
+stream_sessions.csv
+
+# Generated pipeline outputs
+output/
