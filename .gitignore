@@ -15,3 +15,9 @@ stream_sessions.csv
 
 # Generated pipeline outputs
 output/
+
+# Local notes (excluded from public repo)
+docs/HANDOFF.md
+docs/UNDERSTAND.md
+
+docs/UNDERSTAND.md
