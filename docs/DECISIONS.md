@@ -44,3 +44,15 @@ A living record of the key modeling, data, and architecture decisions made while
   - Exclude `noise_a/b/c` and omit parsed `client_ua` version numbers from the model feature vector (`ADR-002`).
   - Compute per-account history strictly causally via `AccountStateStore.peek_features()` **before** `update()`, bounded in memory with an `OrderedDict` LRU cap (`max_accounts=100_000`) and pruned 1h/24h timestamp `deque`s.
 - **Trade-off:** Out-of-order events in a live stream could slightly perturb 1h/24h velocity counts (a small watermark buffer would handle this in production), in exchange for O(1) per-event latency, bounded memory, zero future leakage, and guaranteed train/serve parity.
+
+---
+
+## ADR-005: L2 Logistic Regression + Fail-Fast Model Artifact Verification
+- **Evidence:** [notebooks/02_modeling_and_eval.ipynb](../notebooks/02_modeling_and_eval.ipynb) & [artifacts/model_meta.json](../artifacts/model_meta.json)
+  - On 5-fold `StratifiedGroupKFold(groups=account_id)`, L2 `LogisticRegression(C=0.5)` achieves **0.9512 OOF PR-AUC** (ROC-AUC 0.9894, Brier 0.0060, Log-Loss 0.0268) at **1.3 ms/event** — outperforming `HistGradientBoostingClassifier` (0.9414 PR-AUC, 3.6 ms/event) and `RandomForestClassifier` (0.9293 PR-AUC, 14.7 ms/event).
+  - 3-stage ablation confirms each layer's lift: raw telemetry (`0.8752`) → `+4 parsed raw cols` (`0.9178`) → `+causal account state` (`0.9512`), while adding `noise_a/b/c` + `client_ua` version degrades PR-AUC to `0.9492`.
+- **Decision:**
+  - Package preprocessing (`SimpleImputer(median)` + `StandardScaler` + `OneHotEncoder(handle_unknown="ignore")`) and `LogisticRegression(C=0.5)` inside a single scikit-learn `Pipeline` exported to `artifacts/model.joblib` alongside `artifacts/model_meta.json`.
+  - Set `risk_threshold_high` (`0.5642`) at OOF F1-max (`F1=0.9169`, `P=0.9472`, `R=0.8885`) and `risk_threshold_medium = 0.4 * high` (`0.2257`) for 3-tier risk banding (`low`/`medium`/`high`).
+  - Gate streaming startup behind `load_verified_model()` (`src/risk_pipeline/model_loader.py`): checks file existence, **SHA-256 checksum**, **feature contract (`ALL_FEATURES`)**, clean deserialization, and a **live smoke-test inference** before consuming any stream event.
+- **Trade-off:** A linear model cannot automatically learn complex high-order interactions (addressed via explicit engineered features), in exchange for superior out-of-account generalization, well-calibrated probabilities, sub-2ms latency, transparent standardized weights, and a tiny (~11 KB) committed artifact that lets reviewers score streams immediately without retraining.

@@ -1,0 +1,268 @@
+{
+  "model_version": "0.1.0",
+  "model_type": "LogisticRegression(C=0.5) + ColumnTransformer",
+  "trained_at_utc": "2026-12-09T11:49:15.535177+00:00",
+  "python_version": "3.11.1",
+  "sklearn_version": "1.9.1",
+  "n_train_sessions": 15368,
+  "n_train_accounts": 140,
+  "positive_rate": 0.04204,
+  "artifact_file": "model.joblib",
+  "artifact_sha256": "5f22b8ec7f1044d3a183d9ca3a41bd01b01fd31608917465ea9a2111c6bd53e2",
+  "feature_names": [
+    "handshake_ms",
+    "retry_count",
+    "sensor_consistency",
+    "session_duration_s",
+    "scan_duration_ms",
+    "visible_network_count",
+    "battery_level",
+    "storage_free_ratio",
+    "ram_used_ratio",
+    "process_count",
+    "step_ratio",
+    "hour_of_day",
+    "sensor_consistency_missing",
+    "battery_level_missing",
+    "sensor_count",
+    "sensor_mean_var",
+    "sensor_min_var",
+    "sensor_max_var",
+    "sensor_std_var",
+    "sensor_low_var_count",
+    "sensor_mean_n",
+    "sensor_sum_n",
+    "sensor_mean_abs_mean",
+    "perm_count",
+    "perm_sensitive_count",
+    "perm_has_both_loc",
+    "perm_unknown_count",
+    "perm_accounts",
+    "perm_camera",
+    "perm_contacts",
+    "perm_loc.coarse",
+    "perm_loc.fine",
+    "perm_net.state",
+    "perm_phone.state",
+    "perm_sms",
+    "perm_storage.read",
+    "perm_wifi.state",
+    "ua_parse_ok",
+    "ua_os_mismatch",
+    "ua_channel_mismatch",
+    "utc_hour_sin",
+    "utc_hour_cos",
+    "utc_dow_sin",
+    "utc_dow_cos",
+    "is_weekend",
+    "is_utc_night",
+    "acct_warmup_ratio",
+    "acct_sessions_1h",
+    "acct_sessions_24h",
+    "log_time_since_prev_s",
+    "acct_circ_hour_dev_h",
+    "acct_prior_mean_hs",
+    "acct_hs_delta",
+    "acct_prior_mean_rc",
+    "acct_rc_delta",
+    "acct_prior_mean_sc",
+    "acct_sc_delta",
+    "acct_prior_mean_svar",
+    "acct_svar_delta",
+    "connection_type",
+    "os_family",
+    "app_build_channel",
+    "ua_format"
+  ],
+  "numeric_features": [
+    "handshake_ms",
+    "retry_count",
+    "sensor_consistency",
+    "session_duration_s",
+    "scan_duration_ms",
+    "visible_network_count",
+    "battery_level",
+    "storage_free_ratio",
+    "ram_used_ratio",
+    "process_count",
+    "step_ratio",
+    "hour_of_day",
+    "sensor_consistency_missing",
+    "battery_level_missing",
+    "sensor_count",
+    "sensor_mean_var",
+    "sensor_min_var",
+    "sensor_max_var",
+    "sensor_std_var",
+    "sensor_low_var_count",
+    "sensor_mean_n",
+    "sensor_sum_n",
+    "sensor_mean_abs_mean",
+    "perm_count",
+    "perm_sensitive_count",
+    "perm_has_both_loc",
+    "perm_unknown_count",
+    "perm_accounts",
+    "perm_camera",
+    "perm_contacts",
+    "perm_loc.coarse",
+    "perm_loc.fine",
+    "perm_net.state",
+    "perm_phone.state",
+    "perm_sms",
+    "perm_storage.read",
+    "perm_wifi.state",
+    "ua_parse_ok",
+    "ua_os_mismatch",
+    "ua_channel_mismatch",
+    "utc_hour_sin",
+    "utc_hour_cos",
+    "utc_dow_sin",
+    "utc_dow_cos",
+    "is_weekend",
+    "is_utc_night",
+    "acct_warmup_ratio",
+    "acct_sessions_1h",
+    "acct_sessions_24h",
+    "log_time_since_prev_s",
+    "acct_circ_hour_dev_h",
+    "acct_prior_mean_hs",
+    "acct_hs_delta",
+    "acct_prior_mean_rc",
+    "acct_rc_delta",
+    "acct_prior_mean_sc",
+    "acct_sc_delta",
+    "acct_prior_mean_svar",
+    "acct_svar_delta"
+  ],
+  "categorical_features": [
+    "connection_type",
+    "os_family",
+    "app_build_channel",
+    "ua_format"
+  ],
+  "risk_threshold_high": 0.5642,
+  "risk_threshold_medium": 0.2257,
+  "cv_strategy": "5-fold StratifiedGroupKFold(groups=account_id)",
+  "cv_metrics": {
+    "oof_pr_auc": 0.9512,
+    "oof_roc_auc": 0.9894,
+    "oof_brier_score": 0.006,
+    "oof_log_loss": 0.0268,
+    "fold_pr_auc_mean": 0.9479,
+    "fold_pr_auc_std": 0.0248,
+    "fold_roc_auc_mean": 0.9891,
+    "fold_roc_auc_std": 0.0089,
+    "operating_threshold": 0.5642,
+    "operating_point": {
+      "precision": 0.9472,
+      "recall": 0.8885,
+      "f1": 0.9169
+    },
+    "subgroups": {
+      "cold_start_lt5_sessions": {
+        "n_sessions": 700,
+        "n_positive": 32,
+        "pr_auc": 0.9045,
+        "roc_auc": 0.9771
+      },
+      "warmed_up_ge5_sessions": {
+        "n_sessions": 14668,
+        "n_positive": 614,
+        "pr_auc": 0.9536,
+        "roc_auc": 0.99
+      },
+      "normal_accounts_isolated_positives": {
+        "n_sessions": 14714,
+        "n_positive": 63,
+        "pr_auc": 0.1652,
+        "roc_auc": 0.8988
+      },
+      "heavy_accounts_within_account_separation": {
+        "n_accounts": 6,
+        "n_sessions": 654,
+        "n_positive": 583,
+        "roc_auc": 0.9572
+      }
+    }
+  },
+  "ablation": {
+    "1_raw_numeric_and_cat_only": {
+      "oof_pr_auc": 0.8752,
+      "oof_roc_auc": 0.9774,
+      "oof_brier_score": 0.0115
+    },
+    "2_plus_parsed_4_raw_columns_stateless": {
+      "oof_pr_auc": 0.9178,
+      "oof_roc_auc": 0.9867,
+      "oof_brier_score": 0.0092
+    },
+    "3_plus_causal_account_history_final": {
+      "oof_pr_auc": 0.9512,
+      "oof_roc_auc": 0.9894,
+      "oof_brier_score": 0.006
+    }
+  },
+  "top_feature_weights": [
+    {
+      "feature": "num__handshake_ms",
+      "weight": 1.5411
+    },
+    {
+      "feature": "num__acct_sc_delta",
+      "weight": -0.9976
+    },
+    {
+      "feature": "num__retry_count",
+      "weight": 0.9929
+    },
+    {
+      "feature": "num__sensor_mean_var",
+      "weight": -0.9488
+    },
+    {
+      "feature": "num__acct_prior_mean_svar",
+      "weight": -0.8236
+    },
+    {
+      "feature": "num__log_time_since_prev_s",
+      "weight": -0.4928
+    },
+    {
+      "feature": "num__acct_circ_hour_dev_h",
+      "weight": 0.4753
+    },
+    {
+      "feature": "num__acct_prior_mean_rc",
+      "weight": 0.4711
+    },
+    {
+      "feature": "num__acct_hs_delta",
+      "weight": -0.4513
+    },
+    {
+      "feature": "cat__connection_type_cellular",
+      "weight": -0.4253
+    },
+    {
+      "feature": "num__sensor_count",
+      "weight": -0.3678
+    },
+    {
+      "feature": "num__sensor_consistency",
+      "weight": -0.3612
+    },
+    {
+      "feature": "num__visible_network_count",
+      "weight": -0.3411
+    },
+    {
+      "feature": "cat__app_build_channel_beta",
+      "weight": -0.3131
+    },
+    {
+      "feature": "num__acct_prior_mean_hs",
+      "weight": -0.2836
+    }
+  ]
+}
