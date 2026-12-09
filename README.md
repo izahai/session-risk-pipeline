@@ -1,5 +1,7 @@
 # Session Risk Pipeline (`risk_pipeline`)
 
+[![CI](https://github.com/izahai/session-risk-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/izahai/session-risk-pipeline/actions/workflows/ci.yml)
+
 A reproducible session risk scoring model and fault-tolerant streaming pipeline built for continuous session scoring with strict schema validation, dead-letter quarantine, bounded backpressure, and fail-fast model verification.
 
 - **Exploratory Data Analysis:** [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb)
